@@ -33,6 +33,10 @@ COMMON_OBJS := $(COMMON_SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 GPU_SRCS := $(SRC_DIR)/gpu/gpu_manager.c
 GPU_OBJS := $(GPU_SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
 $(BUILD_DIR)/gpu/%.o: $(SRC_DIR)/gpu/%.c
 	@mkdir -p $(BUILD_DIR)/gpu
 	$(CC) $(CFLAGS) -c $< -o $@

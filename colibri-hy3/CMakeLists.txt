@@ -7,7 +7,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(OpenMP REQUIRED)
+find_package(OpenMP QUIET)
 find_package(CUDAToolkit QUIET)
 
 option(COLI_CUDA "Enable CUDA backend" ON)
@@ -34,8 +34,11 @@ set(GPU_SOURCES
 
 add_executable(hy3 ${SOURCES})
 target_include_directories(hy3 PRIVATE ${CMAKE_SOURCE_DIR}/src)
-target_link_libraries(hy3 PRIVATE OpenMP::OpenMP_C)
-target_compile_options(hy3 PRIVATE -O3 -march=native -ffast-math)
+target_compile_options(hy3 PRIVATE -O3 -ffast-math)
+if(OpenMP_C_FOUND)
+    target_link_libraries(hy3 PRIVATE OpenMP::OpenMP_C)
+    target_compile_options(hy3 PRIVATE -fopenmp)
+endif()
 
 if(COLI_CUDA AND CUDAToolkit_FOUND)
     target_sources(hy3 PRIVATE ${CUDA_SOURCES} ${GPU_SOURCES})

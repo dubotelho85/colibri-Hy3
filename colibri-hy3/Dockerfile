@@ -43,14 +43,15 @@ COPY tests/ tests/
 COPY tools/ tools/
 COPY scripts/*.sh scripts/
 
-# Build the engine (CUDA enabled)
-RUN mkdir -p build && \
-    cmake -B build \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DCOLI_CUDA=ON \
-        -DCMAKE_CUDA_ARCHITECTURES="89;90" \
-        -DCOLI_TESTS=ON && \
-    cmake --build build --parallel $(nproc) && \
+# Build: configure
+RUN cmake -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCOLI_CUDA=ON \
+    -DCMAKE_CUDA_ARCHITECTURES="89;90" \
+    -DCOLI_TESTS=ON
+
+# Build: compile
+RUN cmake --build build --parallel "$(nproc)" && \
     cp build/hy3 /usr/local/bin/colibri-hy3
 
 # Create model and cache directories
