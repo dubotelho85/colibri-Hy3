@@ -1,0 +1,16 @@
+# Colibri-Hy3 Multi-GPU Development Dockerfile
+# Includes full build toolchain for live development
+FROM docker.io/library/colibri-hy3:latest
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gdb \
+    valgrind \
+    strace \
+    linux-tools-common \
+    linux-tools-generic \
+    pciutils \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace/colibri-hy3
+
+CMD ["--bash"]

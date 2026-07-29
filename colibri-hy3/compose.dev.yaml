@@ -1,0 +1,19 @@
+# Colibri-Hy3 Multi-GPU - Docker Compose Override for Development
+# Usage: docker compose -f compose.yaml -f compose.dev.yaml up -d
+services:
+  colibri-hy3:
+    build:
+      dockerfile: Dockerfile.dev
+    environment:
+      - COLI_POLICY=experimental-fast
+      - COLI_PROF=1
+      - COLI_VERBOSE=1
+    volumes:
+      - ./src:/workspace/colibri-hy3/src
+      - ./config:/workspace/colibri-hy3/config
+      - ./tests:/workspace/colibri-hy3/tests
+      - ./tools:/workspace/colibri-hy3/tools
+      - ./scripts:/workspace/colibri-hy3/scripts
+    command: ["--bash"]
+    stdin_open: true
+    tty: true
