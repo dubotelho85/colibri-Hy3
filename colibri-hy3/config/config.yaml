@@ -1,0 +1,103 @@
+model:
+  path: "D:/nvme/models/Hy3-Q2_K_XL-mtp.gguf"
+  name: "hy3-q2_k_xl"
+  architecture: "hy_v3"
+
+gpu0:
+  device: 0
+  name: "RTX 5090"
+  role: "dense+attention+kv"
+  vram_gb: 32
+  compute_cap: 8.9
+
+gpu1:
+  device: 1
+  name: "RTX 4090"
+  role: "experts+overflow+prefetch"
+  vram_gb: 24
+  compute_cap: 8.9
+
+expert:
+  bits: 4
+  pin_gb: 8
+  cache_capacity: 64
+  cache_policy: "adaptive"
+  prefetch:
+    enabled: true
+    method: "history"
+    lookahead: 1
+    max_candidates: 16
+  streaming:
+    backend: "pipe"
+    workers: 4
+    direct_io: true
+    uring: true
+    batch_size: 64
+
+dense:
+  bits: 8
+  upload_gpu: true
+  release_host: false
+
+cache:
+  levels:
+    - "vram"
+    - "ram"
+    - "nvme"
+  policies:
+    primary: "lru"
+    secondary: "lfu"
+    adaptive: true
+  pin_frequency: 5
+  eviction_batch: 4
+
+scheduler:
+  type: "lru"
+  batch_union: true
+  route_aware: true
+  expert_budget: 0
+  cache_route: false
+
+api:
+  port: 8080
+  host: "0.0.0.0"
+  n_slots: 4
+  max_tokens: 8192
+  temperature: 0.7
+  top_p: 0.95
+  stream: true
+  compatible: "openai"
+  endpoints:
+    - "/v1/chat/completions"
+    - "/v1/completions"
+    - "/v1/models"
+    - "/health"
+    - "/metrics"
+
+storage:
+  nvme_path: "D:/nvme"
+  temp_path: "D:/nvme/temp"
+  cache_path: "D:/nvme/.cache"
+  o_direct: true
+  mirror_path: ""
+  mirror_enabled: false
+
+telemetry:
+  level: "info"
+  metrics: true
+  dashboard: true
+  profile: false
+  trace_routing: false
+
+benchmark:
+  tokens: 1024
+  warmup: 64
+  batch_sizes:
+    - 1
+    - 4
+    - 8
+    - 16
+  quantizations:
+    - "q2_k_xl"
+    - "iq1_m"
+    - "iq2_xxs"
