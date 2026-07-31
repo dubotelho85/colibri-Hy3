@@ -29,7 +29,7 @@ set(CUDA_SOURCES
 )
 
 set(GPU_SOURCES
-    src/gpu/gpu_manager.c
+    src/gpu/gpu_manager.cpp
 )
 
 add_executable(hy3 ${SOURCES})
