@@ -14,6 +14,8 @@ ENV NCCL_IGNORE_DISABLED_P2P=1
 
 # Minimal runtime dependencies (no build toolchain needed)
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash \
+    coreutils \
     curl \
     libgomp1 \
     numactl \
@@ -30,7 +32,7 @@ RUN chmod +x /usr/local/bin/colibri-hy3
 
 # Copy entrypoint
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 # Expose API port
 EXPOSE 8080

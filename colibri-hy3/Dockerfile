@@ -59,7 +59,7 @@ RUN mkdir -p /models /cache /nvme
 
 # Copy entrypoint
 COPY scripts/docker-entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 # Expose API port
 EXPOSE 8080
