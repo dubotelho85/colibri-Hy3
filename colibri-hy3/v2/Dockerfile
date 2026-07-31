@@ -38,5 +38,6 @@ RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 EXPOSE 8080
 
 # Default: serve the model
-ENTRYPOINT ["/entrypoint.sh"]
+# Invoke /bin/bash directly so the shebang/interpreter is never an issue
+ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]
 CMD ["--serve"]
