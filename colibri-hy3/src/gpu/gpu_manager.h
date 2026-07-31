@@ -1,6 +1,10 @@
 #ifndef GPU_MANAGER_H
 #define GPU_MANAGER_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include "core/hy3.h"
 
 #define GPU_MAX_DEVICES 8
@@ -53,5 +57,9 @@ void gpu_manager_free(GPUManager *gm);
 
 int gpu_attention_async(GPUManager *gm, Hy3Model *m, int layer, const float *x, float *out, int S);
 int gpu_moe_async(GPUManager *gm, Hy3Model *m, int layer, const float *x, float *out, int S, const int *expert_ids, int n_experts);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
