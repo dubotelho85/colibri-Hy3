@@ -1,0 +1,70 @@
+services:
+  colibri-hy3-v2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: colibri-hy3:v2
+    container_name: colibri-hy3-v2
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 2
+              capabilities: [gpu, nvidia]
+
+    environment:
+      - MODEL_PATH=/models/Hy3-Q2_K_XL-mtp.gguf
+      - CUDA_DEVICES=0,1
+      - PORT=8080
+      - SLOTS=4
+      - COLI_POLICY=balanced
+      - COLI_CUDA=1
+      - NCCL_IGNORE_DISABLED_P2P=1
+      - CUDA_VISIBLE_DEVICES=0,1
+
+    volumes:
+      # Model files (mount your GGUF files here)
+      - ./models:/models:ro
+      # NVMe cache directory (fast storage for expert prefetch)
+      - ./nvme:/nvme
+      # HuggingFace cache
+      - ./cache:/cache
+
+    ports:
+      - "8080:8080"
+
+    stdin_open: true
+    tty: true
+
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      stack:
+        soft: 4194304
+        hard: 4194304
+
+    shm_size: "64gb"
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"
+
+    # NVIDIA runtime specific config
+    group_add:
+      - "44" # video group for GPU access
+
+networks:
+  default:
+    name: colibri-hy3-v2-network
